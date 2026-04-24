@@ -720,6 +720,19 @@ function ChatHistoryPanel({
       .filter(line => !line.includes("【已调用") && !line.includes("(系统提示"))
       .join('\n');
 
+    // Paragraph mark: inject mb-4 for all paragraphs
+    cleaned = cleaned.replace(/([^\n]+)(\n|$)/g, (match, p1, p2) => {
+      // If it's an <ul>, <li>, or a heading, don't wrap in <p>
+      if (/^\s*<\/?(ul|ol|li|h\d|pre|blockquote|table|tr|td|th)/i.test(p1)) {
+        return match;
+      }
+      // Don't add empty paragraphs
+      if (p1.trim() === "") {
+        return "";
+      }
+      return `<p class="mb-4">${p1}</p>`;
+    });
+
     cleaned = cleaned.replace(/^#{4}\s*(.+)$/gm, '<h4 class="font-bold text-lg mt-5 mb-2 text-white">$1</h4>');
     cleaned = cleaned.replace(/^#{3}\s*(.+)$/gm, '<h4 class="font-bold text-lg mt-5 mb-2 text-white">$1</h4>');
     cleaned = cleaned.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
@@ -729,6 +742,9 @@ function ChatHistoryPanel({
       match => `<ul class="mb-3">${match}</ul>\n`
     );
     cleaned = cleaned.replace(/(<\/ul>\s*)+<ul/g, '</ul><ul');
+
+    // Remove empty paragraphs if any generated accidentally
+    cleaned = cleaned.replace(/<p class="mb-4">\s*<\/p>/g, "");
 
     return cleaned;
   };
@@ -936,7 +952,7 @@ function ChatHistoryPanel({
   return (
     <div
       className={cn(
-        "flex flex-col gap-4 px-2 md:px-4 py-6 bg-transparent min-h-0 flex-1 overflow-y-auto",
+        "flex flex-col gap-4 px-2 md:px-4 py-6 bg-transparent min-h-0 flex-1 overflow-y-auto pb-48", // Added pb-48 for invisible bottom space
         className
       )}
       style={{ maxHeight: "100%" }}
@@ -977,9 +993,12 @@ function ChatHistoryPanel({
           )}
         </>
       ) : (
-        messages.map((msg, idx) => (
-          <ChatBubble key={(msg as any).id ?? idx} message={msg} activeChannel={activeChannel} />
-        ))
+        <>
+          {messages.map((msg, idx) => (
+            <ChatBubble key={(msg as any).id ?? idx} message={msg} activeChannel={activeChannel} />
+          ))}
+          <div className="h-10" /> {/* Spacer to ensure last bubble is visible above input bar */}
+        </>
       )}
       {showThinking && (
         <div className="flex justify-start">
