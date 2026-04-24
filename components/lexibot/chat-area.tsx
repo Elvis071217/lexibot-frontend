@@ -735,8 +735,22 @@ function ChatHistoryPanel({
 
     cleaned = cleaned.replace(/^#{4}\s*(.+)$/gm, '<h4 class="font-bold text-lg mt-5 mb-2 text-white">$1</h4>');
     cleaned = cleaned.replace(/^#{3}\s*(.+)$/gm, '<h4 class="font-bold text-lg mt-5 mb-2 text-white">$1</h4>');
-    cleaned = cleaned.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-    cleaned = cleaned.replace(/^[\*\-]\s+(.+)$/gm, '<li class="ml-5 mb-1 list-disc">$1</li>');
+
+    // Bold fix: Ensure all <strong> are styled for white & semibold
+    cleaned = cleaned.replace(
+      /\*\*(.*?)\*\*/g,
+      '<strong class="text-white font-semibold">$1</strong>'
+    );
+    cleaned = cleaned.replace(
+      /<strong>(.*?)<\/strong>/g,
+      '<strong class="text-white font-semibold">$1</strong>'
+    );
+
+    // List styles (convert markdown to stylable HTML, will further be overwritten by container classes)
+    cleaned = cleaned.replace(
+      /^[\*\-]\s+(.+)$/gm,
+      '<li class="ml-5 mb-1 list-disc">$1</li>'
+    );
     cleaned = cleaned.replace(
       /(<li class="ml-5 mb-1 list-disc">[\s\S]+?<\/li>)/g,
       match => `<ul class="mb-3">${match}</ul>\n`
