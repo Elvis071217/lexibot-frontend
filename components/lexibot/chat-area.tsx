@@ -105,14 +105,13 @@ const MainHeader: React.FC<MainHeaderProps> = ({
   loadingChannel,
   handleStop,
 }) => (
-  <div className="flex items-center justify-between border-b border-zinc-800/50 pb-4 mb-4 px-4 bg-transparent">
+  <div className="flex items-center justify-between border-b border-zinc-800/50 pb-4 mb-6 px-4 pl-14 md:pl-4 bg-transparent">
     <div className="flex items-center min-w-[80px]">
       {activeChannel !== "home" && (
         <button
           tabIndex={0}
           className="flex items-center gap-1 text-sm font-medium text-zinc-400 hover:text-white transition-colors tracking-wide rounded px-2 py-1"
           onClick={() => {
-            // FINAL ARCHITECTURE UPGRADE: Stop then switch if loading
             if (loadingChannel) {
               handleStop();
             }
@@ -134,82 +133,94 @@ const MainHeader: React.FC<MainHeaderProps> = ({
         </span>
       )}
     </div>
-    <div className="flex items-center gap-4 min-w-[120px] justify-end">
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button
-            size="sm"
-            variant="ghost"
-            className="gap-1 px-2 bg-zinc-900/50 border border-zinc-800 hover:border-zinc-700 text-zinc-400"
+    <div className="flex items-center gap-6 min-w-[50px] md:min-w-[120px] justify-end">
+      <div className="hidden md:flex items-center gap-6">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="relative flex items-center gap-1 px-2 bg-zinc-900/50 border border-zinc-800 hover:border-zinc-700 text-zinc-400"
+            >
+              <ShieldCheck className="w-4 h-4 text-blue-400" />
+              {/* Hide 'myLegal Intelligence' label on mobile, show badge instead */}
+              <span className="hidden md:inline text-xs font-semibold">myLegal Intelligence</span>
+              <span className="inline md:hidden ml-1 px-1.5 py-0.5 rounded bg-blue-700/80 text-[10px] font-semibold text-white align-middle">AI</span>
+              <ChevronDown className="h-3 w-3 text-zinc-400 ml-1" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            side="bottom"
+            className="w-52 bg-zinc-800/95 text-zinc-100 border-zinc-700/60"
           >
-            <ShieldCheck className="w-4 h-4 text-blue-400" />
-            <span className="text-xs font-semibold">myLegal Intelligence</span>
-            <ChevronDown className="h-3 w-3 text-zinc-400 ml-1" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent
-          side="bottom"
-          className="w-52 bg-zinc-800/95 text-zinc-100 border-zinc-700/60"
-        >
-          <DropdownMenuItem className="flex items-center gap-2" disabled>
-            <ShieldCheck className="w-4 h-4 text-blue-400" />
-            <span>myLegal Intelligence (Current)</span>
-          </DropdownMenuItem>
-          <DropdownMenuItem className="flex items-center gap-2" disabled>
-            <Bot className="w-4 h-4 text-blue-400" />
-            <span>GPT-4 Turbo</span>
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-      <div className="w-8 h-8 flex items-center justify-center rounded-full bg-zinc-900 border border-zinc-700 shadow">
+            <DropdownMenuItem className="flex items-center gap-2" disabled>
+              <ShieldCheck className="w-4 h-4 text-blue-400" />
+              <span>myLegal Intelligence (Current)</span>
+            </DropdownMenuItem>
+            <DropdownMenuItem className="flex items-center gap-2" disabled>
+              <Bot className="w-4 h-4 text-blue-400" />
+              <span>GPT-4 Turbo</span>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+      <div className="w-8 h-8 flex items-center justify-center rounded-full bg-zinc-900 border border-zinc-700 shadow ml-3">
         <User className="h-6 w-6 text-zinc-400" />
       </div>
     </div>
   </div>
 );
 
-// --- Home BentoGrid (Unchanged except disables ALL navigation when loading) ---
+// --- Home BentoGrid (Responsive, disables ALL navigation when loading) ---
 const HOME_CARDS = [
   {
     id: "education",
     title: "Legal Education",
     desc: "Learn about Malaysian law. Get answers in plain language.",
-    icon: <BookOpen className="w-8 h-8 text-blue-400 mb-4" />,
+    icon: <BookOpen className="w-5 h-5 md:w-8 md:h-8 text-blue-400" />,
   },
   {
     id: "labor",
     title: "Labor Assistant",
     desc: "Workplace rights & procedures, step-by-step.",
-    icon: <Briefcase className="w-8 h-8 text-yellow-400 mb-4" />,
+    icon: <Briefcase className="w-5 h-5 md:w-8 md:h-8 text-yellow-400" />,
   },
   {
     id: "contract",
     title: "Contract Review",
     desc: "AI scan for contract risks. Upload any PDF/DOC.",
-    icon: <ShieldCheck className="w-8 h-8 text-green-400 mb-4" />,
+    icon: <ShieldCheck className="w-5 h-5 md:w-8 md:h-8 text-green-400" />,
   },
   {
     id: "letter",
     title: "Letter Drafter",
     desc: "Draft formal legal letters and demand notices.",
-    icon: <Edit3 className="w-8 h-8 text-pink-400 mb-4" />,
+    icon: <Edit3 className="w-5 h-5 md:w-8 md:h-8 text-pink-400" />,
   },
   {
     id: "calculator",
     title: "Fee Calculator",
     desc: "Estimate court and filing fees for cases.",
-    icon: <Calculator className="w-8 h-8 text-cyan-400 mb-4" />,
+    icon: <Calculator className="w-5 h-5 md:w-8 md:h-8 text-cyan-400" />,
   },
 ] as const;
 type HomeCardId = typeof HOME_CARDS[number]["id"];
-function BentoGrid({ setActiveChannel, loadingChannel, handleStop }: { setActiveChannel: (id: Channel) => void, loadingChannel: string | null, handleStop: () => void }) {
+function BentoGrid({
+  setActiveChannel,
+  loadingChannel,
+  handleStop,
+}: {
+  setActiveChannel: (id: Channel) => void;
+  loadingChannel: string | null;
+  handleStop: () => void;
+}) {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-5 gap-6 max-w-6xl mx-auto mt-12 w-full">
+    <div className="grid grid-cols-2 md:grid-cols-5 gap-3 px-4 mt-6 pb-32">
       {HOME_CARDS.map((card) => (
         <div
           key={card.id}
           className={cn(
-            "w-full bg-zinc-900/40 border border-zinc-800 hover:border-zinc-600 hover:bg-zinc-800/50 p-6 rounded-2xl cursor-pointer transition-all flex flex-col items-start text-left shadow-lg group",
+            "group relative bg-zinc-900/40 border border-zinc-800 p-6 rounded-2xl cursor-pointer transition-all hover:border-zinc-600 hover:bg-zinc-800/50 flex flex-col items-start text-left flex-1 h-full",
             loadingChannel && "opacity-60 pointer-events-none"
           )}
           style={loadingChannel ? { cursor: "not-allowed" } : undefined}
@@ -221,16 +232,18 @@ function BentoGrid({ setActiveChannel, loadingChannel, handleStop }: { setActive
             setActiveChannel(card.id as Channel);
           }}
         >
-          {card.icon}
-          <div className="font-semibold text-lg text-slate-100 mb-2">{card.title}</div>
-          <div className="text-slate-400 text-sm">{card.desc}</div>
+          <div className="p-3 bg-zinc-950 rounded-xl mb-4 self-start group-hover:scale-110 transition-transform">
+            {card.icon}
+          </div>
+          <div className="text-sm md:text-lg font-bold text-white mb-2">{card.title}</div>
+          <p className="text-xs text-zinc-500 leading-relaxed hidden md:block">{card.desc}</p>
         </div>
       ))}
     </div>
   );
 }
 
-// --- Universal Input Bar (Final upgrade: disables ALL send when any loading) ---
+// --- Universal Input Bar (PREMIUM RESTORED) ---
 interface UniversalInputBarProps {
   value: string;
   setValue: Dispatch<SetStateAction<string>>;
@@ -269,7 +282,7 @@ const UniversalInputBar: React.FC<UniversalInputBarProps> = ({
     const textarea = textareaRef.current;
     if (textarea) {
       textarea.style.height = "auto";
-      textarea.style.height = Math.min(textarea.scrollHeight, 160) + "px";
+      textarea.style.height = Math.max(44, Math.min(textarea.scrollHeight, 160)) + "px";
     }
   }, [textareaRef]);
 
@@ -289,7 +302,6 @@ const UniversalInputBar: React.FC<UniversalInputBarProps> = ({
     }
   };
 
-  // Send is disabled if: bar is disabled, or is loading for any channel
   const sendIsDisabled =
     disabled ||
     isLoading ||
@@ -298,78 +310,84 @@ const UniversalInputBar: React.FC<UniversalInputBarProps> = ({
   const isThinking = loadingChannel === activeChannel;
 
   return (
-    <div className="w-full px-4 pb-5 pt-3 bg-zinc-950 border-t border-zinc-800/70">
-      {attachedFile && (
-        <div className="mb-3 flex items-center justify-between bg-zinc-900/80 border border-blue-800/30 rounded px-3 py-2">
-          <div className="flex items-center gap-2 text-sm text-blue-200">
+    <div className="w-full max-w-4xl mx-auto px-4 pb-6">
+      <div className="bg-zinc-900/60 border border-zinc-700/50 focus-within:border-zinc-500 focus-within:ring-1 focus-within:ring-zinc-500 rounded-2xl p-3 shadow-lg backdrop-blur-sm transition-all">
+        {attachedFile && (
+          <div className="bg-zinc-800 text-zinc-300 text-xs px-3 py-1.5 rounded-lg flex items-center gap-2 mb-2 w-fit">
             <Paperclip className="h-4 w-4" />
             <span className="font-medium">{attachedFile.name}</span>
-            <span className="text-xs text-zinc-400 ml-2">{attachedFile.size}</span>
+            <span className="text-xs text-zinc-400">{attachedFile.size}</span>
+            <button
+              type="button"
+              onClick={onRemoveFile}
+              className="ml-1 p-1 text-zinc-400 hover:text-red-400 rounded transition"
+              aria-label="Remove attached file"
+              disabled={!!loadingChannel}
+              style={loadingChannel ? { opacity: 0.6, pointerEvents: "none" } : undefined}
+            >
+              <X className="h-4 w-4" />
+            </button>
           </div>
+        )}
+        <div className="flex items-end gap-2 w-full">
           <button
             type="button"
-            onClick={onRemoveFile}
-            className="ml-2 text-zinc-500 hover:text-red-400"
-            aria-label="Remove attached file"
-            disabled={!!loadingChannel}
-            style={loadingChannel ? { opacity: 0.6, pointerEvents: "none" } : undefined}
+            aria-label="Attach file"
+            className="p-2 text-zinc-500 hover:text-zinc-200 rounded transition"
+            disabled={disabled || isLoading || !!loadingChannel}
+            onClick={() => {
+              if (!loadingChannel) fileInputRef.current?.click();
+            }}
           >
-            <X className="h-5 w-5" />
+            <Paperclip className="h-5 w-5" />
+          </button>
+          <input
+            type="file"
+            ref={fileInputRef}
+            className="hidden"
+            onChange={onFileChange}
+            tabIndex={-1}
+            disabled={disabled || isLoading || !!loadingChannel}
+          />
+          <textarea
+            ref={textareaRef}
+            value={value}
+            onChange={handleChange}
+            onKeyDown={handleKeyDown}
+            disabled={disabled || isLoading || !!loadingChannel}
+            placeholder={placeholder || "Type your question..."}
+            className="w-full bg-transparent border-none focus:ring-0 text-zinc-200 placeholder-zinc-500 py-2 resize-none max-h-40 overflow-y-auto outline-none"
+            autoComplete="off"
+            autoFocus={false}
+            spellCheck={true}
+            rows={1}
+            style={{
+              minHeight: "44px",
+              lineHeight: "1.5rem",
+              wordBreak: "break-word",
+              overflowWrap: "break-word",
+              boxSizing: "border-box",
+            }}
+          />
+          <button
+            onClick={isThinking ? onStop : onSend}
+            aria-label={isThinking ? "Stop" : "Send"}
+            className={
+              "ml-1 rounded-full p-2 transition disabled:opacity-40 " +
+              (isThinking
+                ? ""
+                : "bg-white text-zinc-950 hover:bg-zinc-200 shadow")
+            }
+            disabled={sendIsDisabled && !isThinking}
+            type="button"
+          >
+            {isThinking ? (
+              <Square className="h-5 w-5 text-red-400" />
+            ) : (
+              <Send className="h-5 w-5" />
+            )}
           </button>
         </div>
-      )}
-      <div className="flex items-end gap-2 bg-zinc-900/60 border border-zinc-800 rounded-2xl px-3 py-2 shadow-inner">
-        <button
-          type="button"
-          aria-label="Attach file"
-          className="p-2 rounded hover:bg-zinc-800/60 transition disabled:opacity-40"
-          disabled={disabled || isLoading || !!loadingChannel}
-          onClick={() => {
-            if (!loadingChannel) fileInputRef.current?.click();
-          }}
-        >
-          <Paperclip className="h-5 w-5 text-zinc-400" />
-        </button>
-        <input
-          type="file"
-          ref={fileInputRef}
-          className="hidden"
-          onChange={onFileChange}
-          tabIndex={-1}
-          disabled={disabled || isLoading || !!loadingChannel}
-        />
-        <textarea
-          ref={textareaRef}
-          value={value}
-          onChange={handleChange}
-          onKeyDown={handleKeyDown}
-          disabled={disabled || isLoading || !!loadingChannel}
-          placeholder={placeholder || "Type your question..."}
-          className="w-full resize-none bg-transparent outline-none py-3 px-4 max-h-40 overflow-y-auto flex-1 text-base text-zinc-100 placeholder:text-zinc-400 border-0"
-          autoComplete="off"
-          autoFocus={false}
-          spellCheck={true}
-          rows={1}
-          style={{
-            minHeight: "44px",
-            lineHeight: "1.5rem",
-            wordBreak: "break-word",
-            overflowWrap: "break-word",
-          }}
-        />
-        <button
-          onClick={isThinking ? onStop : onSend}
-          aria-label={isThinking ? "Stop" : "Send"}
-          className="ml-1 rounded-full p-2 hover:bg-zinc-800 transition disabled:opacity-40"
-          disabled={sendIsDisabled && !isThinking}
-          type="button"
-        >
-          {isThinking ? (
-            <Square className="h-5 w-5 text-red-400" />
-          ) : (
-            <Send className="h-5 w-5 text-zinc-400" />
-          )}
-        </button>
       </div>
     </div>
   );
@@ -837,7 +855,7 @@ function ChatHistoryPanel({
       title: "Labor Assistant",
       subtitle: "Expert guidance on workplace rights & procedures.",
       below: (
-        <div className="flex flex-row flex-wrap justify-center gap-4 items-center mt-2">
+        <div className="flex flex-row flex-wrap justify-center gap-2 sm:gap-4 items-center mt-2 w-full">
           {laborActions.map((action) => (
             <button
               key={action}
@@ -845,7 +863,7 @@ function ChatHistoryPanel({
               onClick={() => handleStarterInputReact(action)}
               className={cn(
                 "bg-yellow-50/90 hover:bg-yellow-100 border border-yellow-200 hover:border-yellow-400 shadow-sm rounded-full",
-                "font-semibold text-yellow-900 px-6 py-2 text-base mb-2 transition flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-yellow-300"
+                "font-semibold text-yellow-900 px-4 md:px-6 py-2 text-sm md:text-base mb-2 transition flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-yellow-300"
               )}
               tabIndex={0}
             >
@@ -918,7 +936,7 @@ function ChatHistoryPanel({
   return (
     <div
       className={cn(
-        "flex flex-col gap-4 px-4 py-6 bg-transparent min-h-0 flex-1 overflow-y-auto",
+        "flex flex-col gap-4 px-2 md:px-4 py-6 bg-transparent min-h-0 flex-1 overflow-y-auto",
         className
       )}
       style={{ maxHeight: "100%" }}
@@ -979,7 +997,41 @@ function ChatHistoryPanel({
 
   // --- Custom File Staging UI for Contract Channel ---
   function ContractFileStagingArea() {
-    return null;
+    // CRITICAL MOBILE STYLE: make the drop zone smaller and more readable on mobile
+    const dropRef = useRef<HTMLLabelElement>(null);
+    function handleDrop(e: React.DragEvent) {}
+    function handleClickInput(e: React.ChangeEvent<HTMLInputElement>) {}
+
+    return (
+      <label
+        ref={dropRef}
+        htmlFor="file-upload-contract-staging"
+        className={cn(
+          "w-full max-w-xs md:max-w-xl h-[250px] md:h-[400px] bg-zinc-900/80 border-2 border-dashed border-blue-700/40 rounded-2xl flex flex-col items-center justify-center transition-all shadow-lg cursor-pointer px-4 sm:px-8 py-6 mt-4 mb-4 mx-auto hover:bg-blue-950/40",
+        )}
+        style={{ minHeight: 152 }}
+      >
+        <Paperclip className="w-8 h-8 text-blue-400 mb-2" />
+        <span
+          className="
+            text-base md:text-lg
+            font-semibold text-blue-200 mb-2 text-center leading-tight
+          "
+        >
+          Drag &amp; Drop contract here
+          <br />
+          or click to select a file
+        </span>
+        <span className="text-xs text-zinc-400 mb-2">(PDF, DOC, DOCX)</span>
+        <input
+          id="file-upload-contract-staging"
+          type="file"
+          accept=".pdf,.doc,.docx"
+          className="hidden"
+          tabIndex={-1}
+        />
+      </label>
+    );
   }
 
   // ... rest of component unchanged (see prompt) ...
@@ -1080,19 +1132,19 @@ export function ChatArea({
       let finalPrompt = "";
       switch (effectiveChannel) {
         case "letter":
-          finalPrompt = "[系统强制指令：当前为文书起草模式。用户需要生成一份正式的 Letter of Demand (LOD)。请务必调用 fetch_legal_template 工具获取底稿，并将用户的金额、事实代入，直接输出一份格式严谨的英文信件草稿，不需要过多寒暄。]\n\n用户案情：" + userInput;
+          finalPrompt = "[SYSTEM DIRECTIVE: You are in Document Drafting Mode. User needs a formal Letter of Demand (LOD). You MUST use 'fetch_legal_template'. Output ONLY the formal English/Malay drafted letter, no chatty introduction.]\n\nUser Query: " + userInput;
           break;
         case "labor":
-          finalPrompt = "[系统强制指令：当前为劳工维权模式。请务必使用 search_malaysia_internet 深入分析大马劳工法与判例。除了法律分析，必须给出具体的操作流程，并通过 search_malaysia_internet 提供最近的劳工部(JTK)或法庭的真实地址。主动引导用户收集证据。]\n\n用户问题：" + userInput;
+          finalPrompt = "[SYSTEM DIRECTIVE: You are in Labour Rights Mode. Analyze Malaysian labour laws and case law. Provide actionable steps and official addresses via search_malaysia_internet. Guide user to collect evidence.]\n\nUser Query: " + userInput;
           break;
         case "contract":
-          finalPrompt = "[系统强制指令：当前为智能合同审计模式。请仔细分析提取出的合同文本，结合大马法律找出霸王条款或隐藏风险。请按点列出，并给出“风险预警指数”。]\n\n用户要求：" + userInput;
+          finalPrompt = "[SYSTEM DIRECTIVE: You are in Contract Audit Mode. Analyze the uploaded contract against Malaysian law. Highlight predatory clauses and provide a risk index.]\n\nUser Query: " + userInput;
           break;
         case "calculator":
-          finalPrompt = "[系统强制指令：当前为费用计算模式。你绝对不能自己口算金额！必须提取用户提供的数字，调用 legal_fee_calculator 工具进行精确计算。然后将计算结果配合法条解释给用户。]\n\n用户情况：" + userInput;
+          finalPrompt = "[SYSTEM DIRECTIVE: You are in Fee Calculation Mode. DO NOT calculate manually. Extract numbers and strictly use 'legal_fee_calculator' tool. Explain the results based on law.]\n\nUser Query: " + userInput;
           break;
-        default:
-          finalPrompt = "[系统强制指令：当前处于大马普法教育模式。请仅使用 search_pdf_database 查找相关法条，并用大马人易懂的语言解释。必须声明“本内容仅供教育参考，不构成专业法律建议”。禁止起草文书。]\n\n用户问题：" + userInput;
+        default: // Education mode
+          finalPrompt = "[SYSTEM DIRECTIVE: You are in Legal Education Mode. Use ONLY 'search_pdf_database'. Explain in simple terms. Add disclaimer: 'For educational purposes only, not legal advice'. NO document drafting.]\n\nUser Query: " + userInput;
           break;
       }
 
@@ -1232,7 +1284,7 @@ export function ChatArea({
         ref={dropRef}
         htmlFor="file-upload-contract-staging"
         className={cn(
-          "w-full max-w-xl h-44 bg-zinc-900/80 border-2 border-dashed border-blue-700/40 rounded-2xl flex flex-col items-center justify-center transition-all shadow-lg cursor-pointer px-8 py-6 mt-4 mb-4 mx-auto hover:bg-blue-950/40",
+          "w-full max-w-xs md:max-w-xl h-[250px] md:h-[400px] bg-zinc-900/80 border-2 border-dashed border-blue-700/40 rounded-2xl flex flex-col items-center justify-center transition-all shadow-lg cursor-pointer px-4 sm:px-8 py-6 mt-4 mb-4 mx-auto hover:bg-blue-950/40",
           loadingChannel && "pointer-events-none opacity-60"
         )}
         onDrop={handleDrop}
@@ -1241,7 +1293,9 @@ export function ChatArea({
         style={{ minHeight: 152, cursor: loadingChannel ? "not-allowed" : undefined }}
       >
         <Paperclip className="w-8 h-8 text-blue-400 mb-2" />
-        <span className="text-lg font-semibold text-blue-200 mb-2">Drag &amp; Drop contract here<br />or click to select a file</span>
+        <span className="text-base md:text-lg font-semibold text-blue-200 mb-2 text-center leading-tight">
+          Drag &amp; Drop contract here<br />or click to select a file
+        </span>
         <span className="text-xs text-zinc-400 mb-2">(PDF, DOC, DOCX)</span>
         <input
           id="file-upload-contract-staging"
@@ -1310,7 +1364,7 @@ export function ChatArea({
           loadingChannel={loadingChannel}
           handleStop={handleStop}
         />
-        <header className="px-0 pt-8 md:pt-12 pb-5 flex flex-col items-center text-center transition-all">
+        <header className="px-0 pt-8 md:pt-12 pb-5 flex flex-col items-center text-center transition-all pl-14 md:pl-0">
           <h1 className="text-3xl md:text-6xl font-extrabold text-white tracking-tight mb-2">
             Explore myLegal
           </h1>
@@ -1514,11 +1568,11 @@ export function ChatArea({
   const inputBarSendAllowed = !isInputBarDisabled || input.length > 0 || attachedFile;
 
   return (
-    <div className="flex flex-col flex-1 h-full min-h-0 relative bg-zinc-950">
-      <div className="flex-1 flex flex-col min-h-0 relative overflow-hidden h-full">
+    <div className="flex flex-col flex-1 h-full min-h-0 relative bg-zinc-950 w-full max-w-full overflow-x-hidden">
+      <div className="flex-1 flex flex-col min-h-0 relative overflow-hidden h-full w-full max-w-full">
         {workspaceView}
       </div>
-      <div className="relative w-full bg-zinc-950">
+      <div className="relative w-full bg-zinc-950 px-4 pb-6 md:pb-8 sm:px-0 sm:pb-0">
         <UniversalInputBar
           value={input}
           setValue={setInput}
@@ -1549,7 +1603,7 @@ export function ChatArea({
           activeChannel={activeChannel}
           onStop={handleStop}
         />
-        <div className="w-full text-[11px] text-zinc-500 text-center pt-2 pb-4 select-none">
+        <div className="w-full text-[11px] text-zinc-500 text-center pt-2 select-none">
           myLegal &copy; 2026. AI tools for education only. All data processed securely.
         </div>
       </div>
