@@ -116,6 +116,38 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* 
+  Custom Scrollbar Styles for Sidebar History and Chat Area (Dark Mode)
+  Apply .custom-scrollbar to target the right areas (not global).
+  You MUST add the .custom-scrollbar class to the scrollable sidebar history and chat area containers.
+*/
+
+.dark .custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #27272a transparent; /* zinc-800 thumb, transparent track */
+}
+
+.dark .custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  background: transparent;
+}
+
+.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #27272a;    /* zinc-800 */
+  border-radius: 8px;
+}
+
+.dark .custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Optionally, thin variant for horizontal scrollbars */
+.dark .custom-scrollbar::-webkit-scrollbar-horizontal {
+  height: 6px;
+}
+
+/* -- End Custom Scrollbar -- */
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

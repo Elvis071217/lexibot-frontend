@@ -111,8 +111,9 @@ export function Sidebar({
 
   // Handler for the "+ New Legal Case" button
   function handleNewLegalCase() {
+    // Clear current view and switch to "home"
     onSwitchChannel('home')
-    onNewCase();
+    onNewCase()
   }
 
   return (
@@ -121,17 +122,25 @@ export function Sidebar({
         // Force dark mode for all styling
         "flex flex-col border-r transition-all duration-300 select-none z-[100]",
         "bg-zinc-950 border-zinc-800",
-        isCollapsed ? "w-[70px]" : "w-[260px]"
+        isCollapsed ? "w-[70px]" : "w-[260px]",
+        "min-h-screen", // full height for mobile
+        "max-w-full", // Don't overflow width on mobile
+        "md:static fixed left-0 top-0 md:top-auto md:left-auto w-full md:w-auto", // Use full-width sidebar when collapsed on mobile if needed
       )}
+      style={{
+        // Ensure full width on mobile, default width on md+
+        width: isCollapsed ? undefined : undefined,
+      }}
     >
       {/* Logo Area + Toggle */}
       <div
         className={cn(
-          "flex items-center border-b border-zinc-800/60 px-4 py-5 relative",
+          "flex items-center border-b border-zinc-800/60",
+          "px-3 py-3 md:px-4 md:py-5 relative", // Reduce padding on mobile
           isCollapsed && "justify-center px-2 py-5"
         )}
       >
-        <div className="flex items-center gap-3 w-full">
+        <div className="flex items-center gap-3 w-full min-w-0">
           <div
             className={cn(
               "flex h-9 w-9 items-center justify-center rounded-lg",
@@ -141,8 +150,12 @@ export function Sidebar({
             <Scale className="h-5 w-5 text-white" />
           </div>
           {!isCollapsed && (
-            <div className="flex flex-col flex-1">
-              <span className="text-lg font-bold tracking-tight text-white">myLegal</span>
+            <div className="flex flex-col flex-1 min-w-0">
+              {/* Branding: my (regular) Legal (bold) */}
+              <span className="text-lg tracking-tight text-white">
+                <span className="font-normal lowercase">my</span>
+                <span className="font-bold text-white">Legal</span>
+              </span>
               <span className="text-[10px] font-medium uppercase tracking-[0.15em] text-zinc-400">
                 AI INNOVATION CHALLENGE
               </span>
@@ -154,6 +167,7 @@ export function Sidebar({
             className={cn(
               "ml-auto group flex h-8 w-8 items-center justify-center rounded-full border border-zinc-700 bg-zinc-900 text-zinc-400 transition-all",
               "hover:bg-zinc-800/70 hover:text-white active:scale-95",
+              "!ml-2 md:ml-auto", // Ensure menu button never overlaps title
             )}
             style={{ minWidth: 32 }}
             aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
@@ -168,12 +182,13 @@ export function Sidebar({
 
       {/* "+ New Legal Case" Button */}
       {!isCollapsed && (
-        <div className="border-b border-zinc-800 px-4 py-3 flex justify-between items-center">
+        <div className="border-b border-zinc-800 px-3 md:px-4 py-3 flex justify-between items-center">
           {/* Button with enhanced onClick logic */}
           <Button
             className={cn(
               "w-full flex items-center gap-2 px-3 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700 transition-all font-semibold shadow-sm text-sm",
-              "active:scale-98 focus:outline-none"
+              "active:scale-98 focus:outline-none",
+              "w-[95%] mx-auto md:w-full" // Mobile width fix for input area
             )}
             onClick={handleNewLegalCase}
             tabIndex={0}
@@ -189,7 +204,7 @@ export function Sidebar({
       {/* TOP GROUP: MAIN TOOLS */}
       <div className={cn("py-2", "border-t border-zinc-800/50")}>
         {!isCollapsed && (
-          <div className="flex items-center gap-2 px-4 pb-2 mb-1 select-none">
+          <div className="flex items-center gap-2 px-3 md:px-4 pb-2 mb-1 select-none">
             <Sparkles className="h-3 w-3 text-blue-400" />
             <span className="text-[10px] tracking-wider font-semibold uppercase text-blue-400">
               Workspace
@@ -246,7 +261,7 @@ export function Sidebar({
       <div className={cn("border-t border-zinc-800/50", "flex flex-col flex-1 relative min-h-[80px]")}>
         <div
           className={cn(
-            "flex items-center cursor-pointer select-none px-4 py-1.5",
+            "flex items-center cursor-pointer select-none px-3 md:px-4 py-1.5",
             isCollapsed && "justify-center px-1"
           )}
           onClick={() => setHistoryCollapsed(!historyCollapsed)}
@@ -353,7 +368,7 @@ export function Sidebar({
             <DialogHeader>
               <DialogTitle className="text-xl font-semibold text-white">Frequently Asked Questions</DialogTitle>
               <DialogDescription className="text-zinc-400">
-                Learn more about how LexiBot handles your data and legal queries.
+                Learn more about how myLegal handles your data and legal queries.
               </DialogDescription>
             </DialogHeader>
             <div className="flex flex-col gap-6 py-4">
@@ -366,7 +381,7 @@ export function Sidebar({
               <div>
                 <h4 className="font-medium text-zinc-200 mb-1">Can this AI replace a human lawyer?</h4>
                 <p className="text-sm text-zinc-500 leading-relaxed">
-                  No. LexiBot is an AI research prototype designed for educational purposes. It can help flag potential risks, but it does NOT constitute official legal advice. Always consult a qualified human lawyer.
+                  No. myLegal is an AI research prototype designed for educational purposes. It can help flag potential risks, but it does NOT constitute official legal advice. Always consult a qualified human lawyer.
                 </p>
               </div>
               <div>
@@ -378,7 +393,7 @@ export function Sidebar({
               <div>
                 <h4 className="font-medium text-zinc-200 mb-1">Is the analysis specific to Malaysia?</h4>
                 <p className="text-sm text-zinc-500 leading-relaxed">
-                  LexiBot is fine-tuned with general legal principles. You can specify a jurisdiction (e.g., 'According to Malaysian Labor Law') in your prompt, but please verify specific local statutes.
+                  myLegal is fine-tuned with general legal principles. You can specify a jurisdiction (e.g., 'According to Malaysian Labor Law') in your prompt, but please verify specific local statutes.
                 </p>
               </div>
             </div>
@@ -413,7 +428,7 @@ export function Sidebar({
             <DialogHeader>
               <DialogTitle className="text-xl font-semibold text-white">System Settings</DialogTitle>
               <DialogDescription className="text-zinc-400">
-                Configure your preferences and manage data for LexiBot.
+                Configure your preferences and manage data for myLegal.
               </DialogDescription>
             </DialogHeader>
             <div className="flex flex-col gap-5 py-2">

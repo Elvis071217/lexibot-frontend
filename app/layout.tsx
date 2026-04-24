@@ -8,8 +8,8 @@ const inter = Inter({ subsets: ["latin"], variable: '--font-inter' });
 const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: '--font-jetbrains' });
 
 export const metadata: Metadata = {
-  title: 'LexiBot | AI Legal Assistant',
-  description: 'Premium AI-powered legal assistant for contract review and legal analysis',
+  title: 'myLegal | AI Legal Co-Pilot',
+  description: 'The next generation of Malaysian legal intelligence.',
   generator: 'v0.app',
   icons: {
     icon: [

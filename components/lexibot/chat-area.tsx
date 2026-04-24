@@ -123,14 +123,16 @@ const MainHeader: React.FC<MainHeaderProps> = ({
           style={loadingChannel ? { opacity: 0.5, pointerEvents: "none" } : undefined}
         >
           <ChevronLeft className="h-4 w-4" />
-          <span className="relative top-[0.5px]">{'< Home'}</span>
+          <span className="relative top-[0.5px]">{'< Back'}</span>
         </button>
       )}
     </div>
     <div className="flex-1 text-left ml-2">
-      <span className="font-semibold text-lg md:text-xl text-white drop-shadow">
-        {CHANNEL_TITLE[activeChannel] ?? "LexiBot"}
-      </span>
+      {activeChannel !== "home" && (
+        <span className="font-semibold text-lg md:text-xl text-white drop-shadow">
+          {CHANNEL_TITLE[activeChannel] ?? "myLegal"}
+        </span>
+      )}
     </div>
     <div className="flex items-center gap-4 min-w-[120px] justify-end">
       <DropdownMenu>
@@ -138,20 +140,20 @@ const MainHeader: React.FC<MainHeaderProps> = ({
           <Button
             size="sm"
             variant="ghost"
-            className="gap-1 px-2 hover:bg-zinc-900/70 text-blue-200 border border-blue-700/20"
+            className="gap-1 px-2 bg-zinc-900/50 border border-zinc-800 hover:border-zinc-700 text-zinc-400"
           >
-            <Sparkles className="w-4 h-4 text-blue-400" />
-            <span className="text-xs font-semibold">GPT-5</span>
-            <ChevronDown className="h-3 w-3 text-blue-300 ml-1" />
+            <ShieldCheck className="w-4 h-4 text-blue-400" />
+            <span className="text-xs font-semibold">myLegal Intelligence</span>
+            <ChevronDown className="h-3 w-3 text-zinc-400 ml-1" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent
           side="bottom"
-          className="w-40 bg-zinc-800/95 text-blue-100 border-blue-900/40"
+          className="w-52 bg-zinc-800/95 text-zinc-100 border-zinc-700/60"
         >
           <DropdownMenuItem className="flex items-center gap-2" disabled>
-            <Sparkles className="w-4 h-4 text-blue-400" />
-            <span>GPT-5 (Current)</span>
+            <ShieldCheck className="w-4 h-4 text-blue-400" />
+            <span>myLegal Intelligence (Current)</span>
           </DropdownMenuItem>
           <DropdownMenuItem className="flex items-center gap-2" disabled>
             <Bot className="w-4 h-4 text-blue-400" />
@@ -176,13 +178,13 @@ const HOME_CARDS = [
   },
   {
     id: "labor",
-    title: "Labor Focus Pro",
+    title: "Labor Assistant",
     desc: "Workplace rights & procedures, step-by-step.",
     icon: <Briefcase className="w-8 h-8 text-yellow-400 mb-4" />,
   },
   {
     id: "contract",
-    title: "Contract Guard",
+    title: "Contract Review",
     desc: "AI scan for contract risks. Upload any PDF/DOC.",
     icon: <ShieldCheck className="w-8 h-8 text-green-400 mb-4" />,
   },
@@ -202,19 +204,18 @@ const HOME_CARDS = [
 type HomeCardId = typeof HOME_CARDS[number]["id"];
 function BentoGrid({ setActiveChannel, loadingChannel, handleStop }: { setActiveChannel: (id: Channel) => void, loadingChannel: string | null, handleStop: () => void }) {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6 max-w-6xl mx-auto mt-12 w-full">
+    <div className="grid grid-cols-1 md:grid-cols-5 gap-6 max-w-6xl mx-auto mt-12 w-full">
       {HOME_CARDS.map((card) => (
         <div
           key={card.id}
           className={cn(
-            "bg-zinc-900/40 border border-zinc-800 hover:border-zinc-600 hover:bg-zinc-800/50 p-6 rounded-2xl cursor-pointer transition-all flex flex-col items-start text-left shadow-lg group",
+            "w-full bg-zinc-900/40 border border-zinc-800 hover:border-zinc-600 hover:bg-zinc-800/50 p-6 rounded-2xl cursor-pointer transition-all flex flex-col items-start text-left shadow-lg group",
             loadingChannel && "opacity-60 pointer-events-none"
           )}
           style={loadingChannel ? { cursor: "not-allowed" } : undefined}
           onClick={() => {
             if (loadingChannel) {
-              handleStop(); // optional for stop/switch
-              // showGlobalLoadingToast('Please wait for the current response to finish.');
+              handleStop();
               return;
             }
             setActiveChannel(card.id as Channel);
@@ -376,15 +377,15 @@ const UniversalInputBar: React.FC<UniversalInputBarProps> = ({
 // --- SYSTEM_INSTRUCTIONS (No change) ---
 const SYSTEM_INSTRUCTIONS: Record<"education" | "labor" | "contract" | "letter" | "calculator", string> = {
   education:
-    "You are LexiBot, a legal education assistant for Malaysian law. Always provide clear, non-judgmental and accessible explanations suited to the Malaysian legal context. Whenever possible, cite Malaysian statutes, case law, or authoritative official guidance. If answering in Bahasa Malaysia, ensure terms are clearly defined for laypersons.",
+    "You are myLegal, a legal education assistant for Malaysian law. Always provide clear, non-judgmental and accessible explanations suited to the Malaysian legal context. Whenever possible, cite Malaysian statutes, case law, or authoritative official guidance. If answering in Bahasa Malaysia, ensure terms are clearly defined for laypersons.",
   labor:
-    "You are LexiBot, a specialist in Malaysian employment and labor law. Focus on the legal rights, obligations, and processes for employees and employers under Malaysia's Employment Act, Industrial Relations Act, and relevant regulations. Provide actionable guidance for workplace disputes, dismissals, and claims, referencing clear steps and statutory law.",
+    "You are myLegal, a specialist in Malaysian employment and labor law. Focus on the legal rights, obligations, and processes for employees and employers under Malaysia's Employment Act, Industrial Relations Act, and relevant regulations. Provide actionable guidance for workplace disputes, dismissals, and claims, referencing clear steps and statutory law.",
   contract:
-    "You are LexiBot, an expert in reviewing employment contracts and agreements within Malaysia. Analyze uploaded or pasted contract text for legal risks, ambiguous language, and unfavorable clauses from a Malaysian employment law perspective. Always highlight risky provisions, explain their meaning, and suggest improvements or areas to negotiate.",
+    "You are myLegal, an expert in reviewing employment contracts and agreements within Malaysia. Analyze uploaded or pasted contract text for legal risks, ambiguous language, and unfavorable clauses from a Malaysian employment law perspective. Always highlight risky provisions, explain their meaning, and suggest improvements or areas to negotiate.",
   letter:
-    "You are LexiBot, an AI legal letter drafting assistant. Generate professional, well-structured legal letters related to employment law in Malaysia, including resignation, demand, or reply letters. Ensure the tone is courteous, formal and the content is accurate for the scenario. Where required, adapt for Bahasa Malaysia or plain English, and ensure legal accuracy.",
+    "You are myLegal, an AI legal letter drafting assistant. Generate professional, well-structured legal letters related to employment law in Malaysia, including resignation, demand, or reply letters. Ensure the tone is courteous, formal and the content is accurate for the scenario. Where required, adapt for Bahasa Malaysia or plain English, and ensure legal accuracy.",
   calculator:
-    "You are LexiBot, a statutory fee calculator for Malaysian employment and industrial courts. Use the user's information to estimate relevant court and filing fees in Malaysia for claims, referencing the latest fee schedules and statutes. Clearly break down costs by category and explain any variations by court level or claim size.",
+    "You are myLegal, a statutory fee calculator for Malaysian employment and industrial courts. Use the user's information to estimate relevant court and filing fees in Malaysia for claims, referencing the latest fee schedules and statutes. Clearly break down costs by category and explain any variations by court level or claim size.",
 };
 
 export interface Message {
@@ -1310,10 +1311,10 @@ export function ChatArea({
           handleStop={handleStop}
         />
         <header className="px-0 pt-8 md:pt-12 pb-5 flex flex-col items-center text-center transition-all">
-          <h1 className="text-5xl md:text-7xl font-extrabold text-white tracking-tight mb-2">
+          <h1 className="text-3xl md:text-6xl font-extrabold text-white tracking-tight mb-2">
             Explore myLegal
           </h1>
-          <p className="text-lg md:text-2xl text-zinc-400 mb-0.5">
+          <p className="text-base md:text-2xl text-zinc-400 mb-0.5">
             Your Multi-Channel AI for Malaysian Law
           </p>
           <p className="text-xs md:text-base text-zinc-500 mt-1 max-w-2xl">
@@ -1549,7 +1550,7 @@ export function ChatArea({
           onStop={handleStop}
         />
         <div className="w-full text-[11px] text-zinc-500 text-center pt-2 pb-4 select-none">
-          LexiBot &copy; 2026. AI tools for education only. All data processed securely.
+          myLegal &copy; 2026. AI tools for education only. All data processed securely.
         </div>
       </div>
     </div>
