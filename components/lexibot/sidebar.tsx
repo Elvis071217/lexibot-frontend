@@ -109,7 +109,7 @@ export function Sidebar({
   isSidebarOpenOnMobile,
   setSidebarOpenOnMobile,
 }: SidebarProps) {
-  const [historyCollapsed, setHistoryCollapsed] = useState<boolean>(false)
+  const [historyCollapsed, setHistoryCollapsed] = useState<boolean>(true)
   const [hoveredChat, setHoveredChat] = useState<number | null>(null)
 
   // Hide mobile drawer if resizing to desktop
