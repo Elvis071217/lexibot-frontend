@@ -83,6 +83,35 @@ function getCleanedText(text: string): string {
 }
 //////////////////////////////////////////////////////////////////
 
+// --- Chat Markdown -> Styled HTML (used in chat bubbles) ---
+function formatChatMessageHtml(text: string): string {
+  if (!text) return "";
+  let cleaned = getCleanedText(text);
+
+  // Headings: ### / ####
+  cleaned = cleaned.replace(
+    /^\s*#{3,4}\s+(.+?)\s*$/gm,
+    '<h4 class="text-white font-bold text-lg mt-5 mb-2">$1</h4>'
+  );
+
+  // Bold: **text**
+  cleaned = cleaned.replace(
+    /\*\*(.+?)\*\*/g,
+    '<strong class="text-white font-semibold">$1</strong>'
+  );
+
+  // Bullets: "* item" or "- item"
+  cleaned = cleaned.replace(
+    /^\s*[\*\-]\s+(.+?)\s*$/gm,
+    '<div class="flex items-start gap-2 ml-2 mb-2"><span class="text-blue-500">•</span><span class="text-zinc-300">$1</span></div>'
+  );
+
+  // Line breaks
+  cleaned = cleaned.replace(/\n/g, "<br />");
+
+  return cleaned;
+}
+
 const CHANNEL_TITLE: Record<Channel, string> = {
   home: "Home",
   education: "Legal Education",
@@ -540,7 +569,11 @@ function ReasoningAccordion({ fact_memo }: { fact_memo: string }) {
         )}
         style={{ fontFamily: `"Georgia", "Times New Roman", serif` }}
       >
-        {isOpen && <div>{fact_memo}</div>}
+        {isOpen && (
+          <div className="max-h-[300px] overflow-y-auto custom-scrollbar">
+            {fact_memo}
+          </div>
+        )}
       </div>
     </div>
   );
@@ -664,7 +697,7 @@ function ChatBubble({
                   className="font-serif text-[1.13rem] leading-relaxed text-justify text-zinc-100 mb-6 whitespace-pre-wrap"
                   style={{ fontFamily: `"Georgia", "Times New Roman", serif` }}
                   dangerouslySetInnerHTML={{
-                    __html: getCleanedText(message.answer || message.content).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>'),
+                    __html: formatChatMessageHtml(message.answer || message.content),
                   }}
                 />
                 {message.fact_memo && (
@@ -676,7 +709,7 @@ function ChatBubble({
                 className="font-serif text-[1.13rem] leading-relaxed text-justify text-zinc-100 mb-6 whitespace-pre-wrap"
                 style={{ fontFamily: `"Georgia", "Times New Roman", serif` }}
                 dangerouslySetInnerHTML={{
-                  __html: getCleanedText(message.content).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>'),
+                  __html: formatChatMessageHtml(message.content),
                 }}
               />
             )}
@@ -713,54 +746,7 @@ function ChatHistoryPanel({
 
   // Formatter function for AI message output
   const formatMessage = (text: string) => {
-    if (!text) return "";
-
-    let cleaned = text
-      .split('\n')
-      .filter(line => !line.includes("【已调用") && !line.includes("(系统提示"))
-      .join('\n');
-
-    // Paragraph mark: inject mb-4 for all paragraphs
-    cleaned = cleaned.replace(/([^\n]+)(\n|$)/g, (match, p1, p2) => {
-      // If it's an <ul>, <li>, or a heading, don't wrap in <p>
-      if (/^\s*<\/?(ul|ol|li|h\d|pre|blockquote|table|tr|td|th)/i.test(p1)) {
-        return match;
-      }
-      // Don't add empty paragraphs
-      if (p1.trim() === "") {
-        return "";
-      }
-      return `<p class="mb-4">${p1}</p>`;
-    });
-
-    cleaned = cleaned.replace(/^#{4}\s*(.+)$/gm, '<h4 class="font-bold text-lg mt-5 mb-2 text-white">$1</h4>');
-    cleaned = cleaned.replace(/^#{3}\s*(.+)$/gm, '<h4 class="font-bold text-lg mt-5 mb-2 text-white">$1</h4>');
-
-    // Bold fix: Ensure all <strong> are styled for white & semibold
-    cleaned = cleaned.replace(
-      /\*\*(.*?)\*\*/g,
-      '<strong class="text-white font-semibold">$1</strong>'
-    );
-    cleaned = cleaned.replace(
-      /<strong>(.*?)<\/strong>/g,
-      '<strong class="text-white font-semibold">$1</strong>'
-    );
-
-    // List styles (convert markdown to stylable HTML, will further be overwritten by container classes)
-    cleaned = cleaned.replace(
-      /^[\*\-]\s+(.+)$/gm,
-      '<li class="ml-5 mb-1 list-disc">$1</li>'
-    );
-    cleaned = cleaned.replace(
-      /(<li class="ml-5 mb-1 list-disc">[\s\S]+?<\/li>)/g,
-      match => `<ul class="mb-3">${match}</ul>\n`
-    );
-    cleaned = cleaned.replace(/(<\/ul>\s*)+<ul/g, '</ul><ul');
-
-    // Remove empty paragraphs if any generated accidentally
-    cleaned = cleaned.replace(/<p class="mb-4">\s*<\/p>/g, "");
-
-    return cleaned;
+    return formatChatMessageHtml(text);
   };
 
   // Starter questions for education
@@ -1011,7 +997,7 @@ function ChatHistoryPanel({
           {messages.map((msg, idx) => (
             <ChatBubble key={(msg as any).id ?? idx} message={msg} activeChannel={activeChannel} />
           ))}
-          <div className="h-10" /> {/* Spacer to ensure last bubble is visible above input bar */}
+          <div className="h-[250px] w-full flex-shrink-0" aria-hidden="true" />
         </>
       )}
       {showThinking && (
