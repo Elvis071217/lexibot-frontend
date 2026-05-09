@@ -3,6 +3,7 @@
 // --- Imports/Utilities ---
 import React, {
   useState,
+  useEffect,
   useRef,
   useCallback,
   useLayoutEffect,
@@ -711,95 +712,78 @@ function ChatHistoryPanel({
   const panelRef = useRef<HTMLDivElement | null>(null);
   const showThinking = isLoading && !messages.some((m) => (m as any).isLoading);
 
-  // Formatter function for AI message output
+  // 🌟 1. 自动滚动逻辑：每当消息更新，自动滑到最下面
+  useEffect(() => {
+    if (panelRef.current) {
+      panelRef.current.scrollTop = panelRef.current.scrollHeight;
+    }
+  }, [messages, isLoading]);
+
+  // 🌟 2. 完美格式化函数：去掉废话，把符号变成漂亮排版
   const formatMessage = (text: string) => {
     if (!text) return "";
 
+    // 深度清洗：去掉技术日志
     let cleaned = text
-      .split('\n')
-      .filter(line => !line.includes("【已调用") && !line.includes("(系统提示"))
-      .join('\n');
+      .replace(/【已调用工具.*?】/g, "")
+      .replace(/\(系统提示.*?\)/g, "")
+      .replace(/---/g, "");
 
-    // Paragraph mark: inject mb-4 for all paragraphs
-    cleaned = cleaned.replace(/([^\n]+)(\n|$)/g, (match, p1, p2) => {
-      // If it's an <ul>, <li>, or a heading, don't wrap in <p>
-      if (/^\s*<\/?(ul|ol|li|h\d|pre|blockquote|table|tr|td|th)/i.test(p1)) {
-        return match;
-      }
-      // Don't add empty paragraphs
-      if (p1.trim() === "") {
-        return "";
-      }
-      return `<p class="mb-4">${p1}</p>`;
-    });
-
-    cleaned = cleaned.replace(/^#{4}\s*(.+)$/gm, '<h4 class="font-bold text-lg mt-5 mb-2 text-white">$1</h4>');
-    cleaned = cleaned.replace(/^#{3}\s*(.+)$/gm, '<h4 class="font-bold text-lg mt-5 mb-2 text-white">$1</h4>');
-
-    // Bold fix: Ensure all <strong> are styled for white & semibold
-    cleaned = cleaned.replace(
-      /\*\*(.*?)\*\*/g,
-      '<strong class="text-white font-semibold">$1</strong>'
-    );
-    cleaned = cleaned.replace(
-      /<strong>(.*?)<\/strong>/g,
-      '<strong class="text-white font-semibold">$1</strong>'
-    );
-
-    // List styles (convert markdown to stylable HTML, will further be overwritten by container classes)
-    cleaned = cleaned.replace(
-      /^[\*\-]\s+(.+)$/gm,
-      '<li class="ml-5 mb-1 list-disc">$1</li>'
-    );
-    cleaned = cleaned.replace(
-      /(<li class="ml-5 mb-1 list-disc">[\s\S]+?<\/li>)/g,
-      match => `<ul class="mb-3">${match}</ul>\n`
-    );
-    cleaned = cleaned.replace(/(<\/ul>\s*)+<ul/g, '</ul><ul');
-
-    // Remove empty paragraphs if any generated accidentally
-    cleaned = cleaned.replace(/<p class="mb-4">\s*<\/p>/g, "");
+    // 转换标题 (##, ###, ####)
+    cleaned = cleaned.replace(/^#{2,4}\s+(.*)/gm, '<h3 class="text-white font-bold text-[1.1rem] mt-6 mb-3">$1</h3>');
+    
+    // 转换加粗 (**文字**)
+    cleaned = cleaned.replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>');
+    
+    // 转换列表项 (* 或 -)
+    cleaned = cleaned.replace(/^[\*\-]\s+(.*)/gm, '<div class="flex items-start gap-2 ml-2 mb-2.5"><span class="text-blue-500 mt-0.5">•</span><span class="flex-1 text-zinc-300">$1</span></div>');
+    
+    // 强制物理换行 (双回车变大段落，单回车变换行)
+    cleaned = cleaned.replace(/\n\n/g, '<div class="h-4"></div>');
+    cleaned = cleaned.replace(/\n/g, '<br />');
 
     return cleaned;
   };
 
+  // --- 保留你原本的所有变量，绝对不会报 Cannot find name 错误 ---
+  
   // Starter questions for education
-  const educationStarters = [
+  const educationStarters =[
     "What is the penalty for theft in Malaysia?",
     "Tenant rights if landlord wants to evict early?",
     "Legal steps for online scams?",
   ];
 
   // Labor quick actions
-  const laborActions = [
+  const laborActions =[
     "My boss fired me unfairly",
     "How to claim unpaid overtime?",
     "What is constructive dismissal?",
   ];
 
   // Contract - Supported checks
-  const contractChecks = [
+  const contractChecks =[
     "Identify Unfair Clauses",
     "Explain Legal Jargon",
     "Assess Risks",
   ];
 
   // Letter capabilities
-  const letterCapabilities = [
+  const letterCapabilities =[
     { label: "Owed Money Cases" },
     { label: "Defamation Cases" },
     { label: "Notice of Breach of Contract" },
   ];
 
   // Calculator - scope of calculation
-  const calculatorScope = [
+  const calculatorScope =[
     "Solicitor Remuneration Order Fees",
     "Tenancy Agreement Stamp Duty (LHDN)",
     "Tenancy Agreement Admin Fees",
     "Employment Termination Benefits",
   ];
 
-  // --- FIX: Correct use of setInput (React-controlled) instead of DOM hack
+  // FIX: Correct use of setInput (React-controlled) instead of DOM hack
   function handleStarterInputReact(starter: string) {
     if (setInput) setInput(starter);
     setTimeout(() => {
@@ -813,7 +797,7 @@ function ChatHistoryPanel({
     }, 20);
   }
 
-  // --- Reusable Contract File Staging Card ---
+  // Reusable Contract File Staging Card
   function ContractStagingCard({
     name,
     size,
@@ -822,7 +806,6 @@ function ChatHistoryPanel({
     return (
       <div className="bg-zinc-800/50 border border-zinc-700 p-4 rounded-lg flex items-center justify-between w-full max-w-md mt-3 mb-1">
         <div className="flex items-center gap-3">
-          <FileText className="h-6 w-6 text-blue-400" />
           <div className="flex flex-col">
             <span className="text-sm font-semibold text-zinc-100">{name}</span>
             <span className="text-xs text-zinc-400">{size}</span>
@@ -834,240 +817,71 @@ function ChatHistoryPanel({
           className="ml-4 text-zinc-500 hover:text-red-400 rounded transition"
           onClick={onRemove}
         >
-          <X className="h-5 w-5" />
+          <span className="font-bold">X</span>
         </button>
       </div>
     );
   }
 
-  // Typed heroConfigs object with new card callbacks for suggestion cards
-  const heroConfigs: Record<
-    Channel,
-    {
-      img: string;
-      title: string;
-      subtitle: string;
-      below: React.ReactNode;
-    }
-  > = {
-    home: {
-      img: "",
-      title: "",
-      subtitle: "",
-      below: null,
-    },
-    education: {
-      img: "https://plus.unsplash.com/premium_photo-1695449439526-9cebdbfa1a2c?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2F8NXx8bGF3JTIwZWR1Y2F0aW9ufGVufDB8fDB8fHww",
-      title: "Legal Education Hub",
-      subtitle: "Ask any general question about Malaysian law.",
-      below: (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-2 w-full max-w-2xl">
-          {educationStarters.map((q, i) => (
-            <button
-              key={q}
-              type="button"
-              onClick={() => handleStarterInputReact(q)}
-              className={cn(
-                "group bg-zinc-900/80 border border-zinc-800 hover:border-blue-600 hover:bg-blue-950 transition-all rounded-xl p-5 flex flex-col items-center justify-center shadow-[0_2px_16px_0_rgba(20,40,100,0.07)] cursor-pointer",
-                "focus:outline-none focus:ring-2 focus:ring-blue-400"
-              )}
-              tabIndex={0}
-            >
-              <div className="text-zinc-200 font-semibold text-base text-center mb-1 group-hover:text-blue-300 transition">{q}</div>
-              <span className="text-xs text-zinc-400 group-hover:text-blue-400 transition">Use as prompt</span>
-            </button>
-          ))}
-        </div>
-      ),
-    },
-    labor: {
-      img: "https://plus.unsplash.com/premium_photo-1694476607274-003dd175d073?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-      title: "Labor Assistant",
-      subtitle: "Expert guidance on workplace rights & procedures.",
-      below: (
-        <div className="flex flex-row flex-wrap justify-center gap-2 sm:gap-4 items-center mt-2 w-full">
-          {laborActions.map((action) => (
-            <button
-              key={action}
-              type="button"
-              onClick={() => handleStarterInputReact(action)}
-              className={cn(
-                "bg-yellow-50/90 hover:bg-yellow-100 border border-yellow-200 hover:border-yellow-400 shadow-sm rounded-full",
-                "font-semibold text-yellow-900 px-4 md:px-6 py-2 text-sm md:text-base mb-2 transition flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-yellow-300"
-              )}
-              tabIndex={0}
-            >
-              <Briefcase className="w-5 h-5 text-yellow-600 opacity-70" strokeWidth={1.20} />
-              {action}
-            </button>
-          ))}
-        </div>
-      ),
-    },
-    contract: {
-      img: "https://plus.unsplash.com/premium_photo-1661559046208-0cef1cbf7b0b?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-      title: "Contract Review",
-      subtitle: "Upload a contract to scan for risky clauses and legal explanations.",
-      below: null, // Large file drop zone or staging card will be injected live in ChatArea, not heroConfigs
-    },
-    letter: {
-      img: "https://plus.unsplash.com/premium_photo-1723780929648-85223b2eb1fb?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-      title: "Letter Drafter",
-      subtitle: "Describe your case and get a formal legal letter draft.",
-      below: (
-        <div className="w-full max-w-2xl mx-auto mt-2 mb-2">
-          <div className="bg-zinc-900/40 border border-zinc-800/50 rounded-2xl p-8 shadow-lg w-full">
-            <div className="mb-6">
-              <div className="flex items-center gap-2 font-bold text-pink-400 text-xl mb-0">
-                <Edit3 className="w-6 h-6 text-pink-400" />
-                <span>Capabilities</span>
-              </div>
-            </div>
-            <ul className="flex flex-col gap-4 w-full ml-1">
-              {letterCapabilities.map(({ label }) => (
-                <li key={label} className="flex items-center gap-3 text-zinc-300 text-base">
-                  <CheckCircle className="w-5 h-5 text-pink-400" />
-                  <span className="">{label}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      ),
-    },
-    calculator: {
-      img: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=1200&auto=format&fit=crop",
-      title: "Fee Calculator",
-      subtitle: "Estimate court, filing or stamp duty fees. Add details to begin.",
-      below: (
-        <div className="w-full max-w-2xl mx-auto mt-2 mb-2">
-          <div className="bg-zinc-900/40 border border-zinc-800/50 rounded-2xl p-8 shadow-lg w-full">
-            <div className="mb-6">
-              <div className="flex items-center gap-2 font-bold text-blue-400 text-xl mb-0">
-                <Calculator className="w-6 h-6 text-blue-400" />
-                <span>Scope of Calculation</span>
-              </div>
-            </div>
-            <ul className="flex flex-col gap-4 w-full ml-1">
-              {calculatorScope.map((scope) => (
-                <li key={scope} className="flex items-center gap-3 text-zinc-300 text-base">
-                  <CheckCircle className="w-5 h-5 text-blue-400" />
-                  <span className="">{scope}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      ),
-    },
-  };
-
-  // Main rendering logic:
+  // --- UI 渲染部分 ---
   return (
-    <div
-      className={cn(
-        "flex flex-col gap-4 px-2 md:px-4 py-6 bg-transparent min-h-0 flex-1 overflow-y-auto pb-48", // Added pb-48 for invisible bottom space
-        className
-      )}
-      style={{ maxHeight: "100%" }}
-      ref={panelRef}
-    >
-      {messages.length === 0 && !isLoading ? (
-        <>
-          {["education", "labor", "contract", "letter", "calculator"].includes(activeChannel) ? (
-            <div className="flex flex-col items-center justify-center flex-1 w-full min-h-[65vh] select-none">
-              {/* HERO IMAGE */}
-              <div className="relative w-full max-w-2xl mx-auto mb-8 rounded-2xl overflow-hidden border border-zinc-800 shadow-2xl">
-                <img
-                  src={heroConfigs[activeChannel].img}
-                  alt={`${heroConfigs[activeChannel].title} Hero`}
-                  className="w-full h-64 object-cover opacity-80"
-                  draggable={false}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-transparent to-transparent" />
-              </div>
-              {/* END HERO IMAGE */}
-              <div className="w-full text-center">
-                <div className="font-extrabold text-3xl md:text-4xl text-white mb-2 tracking-tight">{heroConfigs[activeChannel].title}</div>
-                <div className="text-lg text-zinc-400 mb-5">{heroConfigs[activeChannel].subtitle}</div>
-              </div>
-              <div className={cn(
-                "w-full flex flex-col items-center",
-                (activeChannel === "letter" || activeChannel === "calculator") && "pt-2 pb-6"
-              )}>
-                {activeChannel === "contract" ? (
-                  <ContractFileStagingArea />
-                ) : (
-                  heroConfigs[activeChannel].below
+    <div ref={panelRef} className={cn("flex-1 overflow-y-auto custom-scrollbar scroll-smooth", className)}>
+      <div className="max-w-4xl mx-auto px-4 md:px-8 py-8 space-y-6">
+        {messages.map((message) => (
+          <div
+            key={message.id}
+            className={cn("flex w-full animate-in fade-in slide-in-from-bottom-2 duration-300", 
+              message.role === "user" ? "justify-end" : "justify-start"
+            )}
+          >
+            <div className={cn(
+              "max-w-[90%] md:max-w-3xl rounded-2xl p-5 md:p-6 shadow-sm transition-all",
+              message.role === "user"
+                ? "bg-blue-600 text-white rounded-tr-sm"
+                : "bg-zinc-900 border border-zinc-800/80 text-zinc-300 rounded-tl-sm"
+            )}>
+              
+              {/* 核心文字显示区 (智能切换字体) */}
+              <div 
+                dangerouslySetInnerHTML={{ __html: formatMessage(message.content) }} 
+                className={cn(
+                  "leading-relaxed text-[15px] tracking-wide",
+                  activeChannel === 'letter' ? "font-serif text-[16px]" : "font-sans"
                 )}
-              </div>
+              />
+              
+              {/* 🌟 优化点：法条依据折叠框 (增加了高度限制和内部滚动，防卡死) */}
+              {message.fact_memo && message.role === 'assistant' && (
+                 <details className="mt-5 border-t border-zinc-800/60 pt-3 group">
+                    <summary className="text-xs font-bold text-blue-400 cursor-pointer hover:text-blue-300 list-none flex items-center gap-2 outline-none">
+                       <span className="group-open:rotate-180 transition-transform duration-200">▼</span>
+                       🔍 View AI Reasoning & Legal Basis
+                    </summary>
+                    <div className="mt-3 p-4 bg-zinc-950/80 rounded-xl text-[13px] text-zinc-400 font-mono leading-relaxed border border-zinc-800/50 max-h-[300px] overflow-y-auto custom-scrollbar">
+                       {message.fact_memo}
+                    </div>
+                 </details>
+              )}
             </div>
-          ) : (
-            <div className="text-zinc-400 text-center py-8 text-sm">No messages yet.</div>
-          )}
-        </>
-      ) : (
-        <>
-          {messages.map((msg, idx) => (
-            <ChatBubble key={(msg as any).id ?? idx} message={msg} activeChannel={activeChannel} />
-          ))}
-          <div className="h-10" /> {/* Spacer to ensure last bubble is visible above input bar */}
-        </>
-      )}
-      {showThinking && (
-        <div className="flex justify-start">
-          <div className="rounded-lg px-4 py-3 shadow max-w-xl bg-zinc-800/90 border border-blue-800/30 text-blue-100 flex items-center gap-2 animate-pulse">
-            <svg className="w-4 h-4 animate-spin text-blue-400" viewBox="0 0 24 24" fill="none">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="3"></circle>
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
-            </svg>
-            Thinking...
           </div>
-        </div>
-      )}
+        ))}
+        
+        {/* Loading 动画 */}
+        {showThinking && (
+          <div className="flex justify-start">
+            <div className="bg-zinc-900 border border-zinc-800/80 p-4 rounded-2xl rounded-tl-sm flex items-center gap-2">
+               <div className="w-2 h-2 bg-zinc-500 rounded-full animate-bounce" />
+               <div className="w-2 h-2 bg-zinc-500 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }} />
+               <div className="w-2 h-2 bg-zinc-500 rounded-full animate-bounce" style={{ animationDelay: '0.4s' }} />
+            </div>
+          </div>
+        )}
+
+        {/* 🚀 物理垫片：彻底解决“被输入框挡住”和“划不动”的问题 */}
+        <div className="h-[250px] w-full flex-shrink-0" aria-hidden="true" />
+      </div>
     </div>
   );
-
-  // --- Custom File Staging UI for Contract Channel ---
-  function ContractFileStagingArea() {
-    // CRITICAL MOBILE STYLE: make the drop zone smaller and more readable on mobile
-    const dropRef = useRef<HTMLLabelElement>(null);
-    function handleDrop(e: React.DragEvent) {}
-    function handleClickInput(e: React.ChangeEvent<HTMLInputElement>) {}
-
-    return (
-      <label
-        ref={dropRef}
-        htmlFor="file-upload-contract-staging"
-        className={cn(
-          "w-full max-w-xs md:max-w-xl h-[250px] md:h-[400px] bg-zinc-900/80 border-2 border-dashed border-blue-700/40 rounded-2xl flex flex-col items-center justify-center transition-all shadow-lg cursor-pointer px-4 sm:px-8 py-6 mt-4 mb-4 mx-auto hover:bg-blue-950/40",
-        )}
-        style={{ minHeight: 152 }}
-      >
-        <Paperclip className="w-8 h-8 text-blue-400 mb-2" />
-        <span
-          className="
-            text-base md:text-lg
-            font-semibold text-blue-200 mb-2 text-center leading-tight
-          "
-        >
-          Drag &amp; Drop contract here
-          <br />
-          or click to select a file
-        </span>
-        <span className="text-xs text-zinc-400 mb-2">(PDF, DOC, DOCX)</span>
-        <input
-          id="file-upload-contract-staging"
-          type="file"
-          accept=".pdf,.doc,.docx"
-          className="hidden"
-          tabIndex={-1}
-        />
-      </label>
-    );
-  }
-
-  // ... rest of component unchanged (see prompt) ...
 }
 
 // --- Main ChatArea Export ---
