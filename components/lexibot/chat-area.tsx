@@ -86,28 +86,34 @@ function getCleanedText(text: string): string {
 // --- Chat Markdown -> Styled HTML (used in chat bubbles) ---
 function formatChatMessageHtml(text: string): string {
   if (!text) return "";
-  let cleaned = getCleanedText(text);
+  // Keep the original cleaning behavior, but render in a Gemini-like layout.
+  // (This is used by chat bubbles; ChatHistoryPanel also has its own formatter.)
+  let cleaned = getCleanedText(text)
+    .replace(/【已调用工具.*?】/g, "")
+    .replace(/\(系统提示.*?\)/g, "")
+    .replace(/---/g, "");
 
-  // Headings: ### / ####
+  // 1. Headers: Make them pop with margin
   cleaned = cleaned.replace(
-    /^\s*#{3,4}\s+(.+?)\s*$/gm,
-    '<h4 class="text-white font-bold text-lg mt-5 mb-2">$1</h4>'
+    /^#{2,4}\s+(.*)/gm,
+    '<h3 class="text-white font-bold text-[1.1rem] mt-6 mb-3">$1</h3>'
   );
 
-  // Bold: **text**
+  // 2. Bold Text: Crisp white
   cleaned = cleaned.replace(
-    /\*\*(.+?)\*\*/g,
-    '<strong class="text-white font-semibold">$1</strong>'
+    /\*\*(.*?)\*\*/g,
+    '<strong class="text-white font-bold">$1</strong>'
   );
 
-  // Bullets: "* item" or "- item"
+  // 3. Beautiful Lists (Gemini Style): Custom blue dot, proper indentation, and line height
   cleaned = cleaned.replace(
-    /^\s*[\*\-]\s+(.+?)\s*$/gm,
-    '<div class="flex items-start gap-2 ml-2 mb-2"><span class="text-blue-500">•</span><span class="text-zinc-300">$1</span></div>'
+    /^[\*\-]\s+(.*)/gm,
+    '<div class="flex items-start gap-3 mt-2.5 mb-2.5 ml-1"><div class="w-1.5 h-1.5 rounded-full bg-blue-400 mt-2 shrink-0"></div><div class="flex-1 text-zinc-200 leading-relaxed">$1</div></div>'
   );
 
-  // Line breaks
-  cleaned = cleaned.replace(/\n/g, "<br />");
+  // 4. Spacing: Double newline = large gap, Single newline = normal break
+  cleaned = cleaned.replace(/\n\n/g, '<div class="h-5"></div>');
+  cleaned = cleaned.replace(/(?<!>)\n(?!<)/g, "<br />");
 
   return cleaned;
 }
@@ -694,8 +700,10 @@ function ChatBubble({
             {!isUser && (message.answer || message.content) ? (
               <>
                 <div
-                  className="font-serif text-[1.13rem] leading-relaxed text-justify text-zinc-100 mb-6 whitespace-pre-wrap"
-                  style={{ fontFamily: `"Georgia", "Times New Roman", serif` }}
+                  className={cn(
+                    "leading-relaxed text-[15px] tracking-wide",
+                    activeChannel === 'letter' ? "font-serif text-[16px]" : "font-sans text-zinc-200"
+                  )}
                   dangerouslySetInnerHTML={{
                     __html: formatChatMessageHtml(message.answer || message.content),
                   }}
@@ -706,8 +714,10 @@ function ChatBubble({
               </>
             ) : (
               <div
-                className="font-serif text-[1.13rem] leading-relaxed text-justify text-zinc-100 mb-6 whitespace-pre-wrap"
-                style={{ fontFamily: `"Georgia", "Times New Roman", serif` }}
+                className={cn(
+                  "leading-relaxed text-[15px] tracking-wide",
+                  activeChannel === 'letter' ? "font-serif text-[16px]" : "font-sans text-zinc-200"
+                )}
                 dangerouslySetInnerHTML={{
                   __html: formatChatMessageHtml(message.content),
                 }}
@@ -746,7 +756,23 @@ function ChatHistoryPanel({
 
   // Formatter function for AI message output
   const formatMessage = (text: string) => {
-    return formatChatMessageHtml(text);
+    if (!text) return "";
+    let cleaned = text.replace(/【已调用工具.*?】/g, "").replace(/\(系统提示.*?\)/g, "").replace(/---/g, "");
+
+    // 1. Headers: Make them pop with margin
+    cleaned = cleaned.replace(/^#{2,4}\s+(.*)/gm, '<h3 class="text-white font-bold text-[1.1rem] mt-6 mb-3">$1</h3>');
+    
+    // 2. Bold Text: Crisp white
+    cleaned = cleaned.replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-bold">$1</strong>');
+    
+    // 3. Beautiful Lists (Gemini Style): Custom blue dot, proper indentation, and line height
+    cleaned = cleaned.replace(/^[\*\-]\s+(.*)/gm, '<div class="flex items-start gap-3 mt-2.5 mb-2.5 ml-1"><div class="w-1.5 h-1.5 rounded-full bg-blue-400 mt-2 shrink-0"></div><div class="flex-1 text-zinc-200 leading-relaxed">$1</div></div>');
+    
+    // 4. Spacing: Double newline = large gap, Single newline = normal break
+    cleaned = cleaned.replace(/\n\n/g, '<div class="h-5"></div>');
+    cleaned = cleaned.replace(/(?<!>)\n(?!<)/g, '<br />'); 
+
+    return cleaned;
   };
 
   // Starter questions for education
