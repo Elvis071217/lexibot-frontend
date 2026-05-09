@@ -86,33 +86,37 @@ function getCleanedText(text: string): string {
 // --- Chat Markdown -> Styled HTML (used in chat bubbles) ---
 function formatChatMessageHtml(text: string): string {
   if (!text) return "";
-  // Keep the original cleaning behavior, but render in a Gemini-like layout.
-  // (This is used by chat bubbles; ChatHistoryPanel also has its own formatter.)
-  let cleaned = getCleanedText(text)
+  let cleaned = text
     .replace(/【已调用工具.*?】/g, "")
     .replace(/\(系统提示.*?\)/g, "")
     .replace(/---/g, "");
 
-  // 1. Headers: Make them pop with margin
+  // Main Headers (###): Give them massive top margin.
   cleaned = cleaned.replace(
     /^#{2,4}\s+(.*)/gm,
-    '<h3 class="text-white font-bold text-[1.1rem] mt-6 mb-3">$1</h3>'
+    '<h3 class="text-white font-bold text-[1.15rem] mt-8 mb-4 tracking-tight">$1</h3>'
   );
 
-  // 2. Bold Text: Crisp white
+  // Numbered Steps (e.g., '1. ', 'Step 1:'): Make them pop like headers.
   cleaned = cleaned.replace(
-    /\*\*(.*?)\*\*/g,
-    '<strong class="text-white font-bold">$1</strong>'
+    /^(Step\s\d+:|\d+\.)\s+(.*)/gm,
+    '<div class="mt-7 mb-2"><span class="text-white font-bold text-[16px]">$1 $2</span></div>'
   );
 
-  // 3. Beautiful Lists (Gemini Style): Custom blue dot, proper indentation, and line height
+  // Bullet Points ( or -): Gemini-style indented lists with custom dots.
   cleaned = cleaned.replace(
     /^[\*\-]\s+(.*)/gm,
-    '<div class="flex items-start gap-3 mt-2.5 mb-2.5 ml-1"><div class="w-1.5 h-1.5 rounded-full bg-blue-400 mt-2 shrink-0"></div><div class="flex-1 text-zinc-200 leading-relaxed">$1</div></div>'
+    '<div class="flex items-start gap-3 ml-2 mb-3"><div class="w-1.5 h-1.5 rounded-full bg-zinc-500 mt-2.5 shrink-0"></div><div class="flex-1 text-zinc-300 leading-relaxed">$1</div></div>'
   );
 
-  // 4. Spacing: Double newline = large gap, Single newline = normal break
-  cleaned = cleaned.replace(/\n\n/g, '<div class="h-5"></div>');
+  // Bold Text: Crisp white.
+  cleaned = cleaned.replace(
+    /\*\*(.*?)\*\*/g,
+    '<strong class="text-white font-semibold">$1</strong>'
+  );
+
+  // Paragraph Spacing (CRITICAL): Double newline gets a big gap, single newline gets a break.
+  cleaned = cleaned.replace(/\n\n/g, '<div class="h-6"></div>');
   cleaned = cleaned.replace(/(?<!>)\n(?!<)/g, "<br />");
 
   return cleaned;
@@ -701,7 +705,7 @@ function ChatBubble({
               <>
                 <div
                   className={cn(
-                    "leading-relaxed text-[15px] tracking-wide text-zinc-200",
+                    "leading-[1.8] text-[15px] text-zinc-300",
                     activeChannel === 'letter' ? "font-serif text-[16px]" : "font-sans"
                   )}
                   dangerouslySetInnerHTML={{
@@ -715,7 +719,7 @@ function ChatBubble({
             ) : (
               <div
                 className={cn(
-                  "leading-relaxed text-[15px] tracking-wide text-zinc-200",
+                  "leading-[1.8] text-[15px] text-zinc-300",
                   activeChannel === 'letter' ? "font-serif text-[16px]" : "font-sans"
                 )}
                 dangerouslySetInnerHTML={{
@@ -764,13 +768,16 @@ function ChatHistoryPanel({
     
     // 2. Bold Text: Crisp white
     cleaned = cleaned.replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-bold">$1</strong>');
+
+    // 2.5 Numbered Lists: spacing + bold number
+    cleaned = cleaned.replace(/^(\d+\.)\s+(.*)/gm, '<div class="mt-5 mb-1"><span class="font-bold text-white">$1</span> <span class="text-zinc-200">$2</span></div>');
     
     // 3. Beautiful Lists (Gemini Style): Custom blue dot, proper indentation, and line height
     cleaned = cleaned.replace(/^[\*\-]\s+(.*)/gm, '<div class="flex items-start gap-3 mt-2.5 mb-2.5 ml-1"><div class="w-1.5 h-1.5 rounded-full bg-blue-400 mt-2 shrink-0"></div><div class="flex-1 text-zinc-200 leading-relaxed">$1</div></div>');
     
     // 4. Spacing: Double newline = large gap, Single newline = normal break
-    cleaned = cleaned.replace(/\n\n/g, '<div class="h-5"></div>');
-    cleaned = cleaned.replace(/(?<!>)\n(?!<)/g, '<br />'); 
+    cleaned = cleaned.replace(/\n\n/g, '<div class="h-6"></div>');
+    cleaned = cleaned.replace(/\n/g, '<br /><div class="h-1.5"></div>');
 
     return cleaned;
   };
