@@ -701,8 +701,8 @@ function ChatBubble({
               <>
                 <div
                   className={cn(
-                    "leading-relaxed text-[15px] tracking-wide",
-                    activeChannel === 'letter' ? "font-serif text-[16px]" : "font-sans text-zinc-200"
+                    "leading-relaxed text-[15px] tracking-wide text-zinc-200",
+                    activeChannel === 'letter' ? "font-serif text-[16px]" : "font-sans"
                   )}
                   dangerouslySetInnerHTML={{
                     __html: formatChatMessageHtml(message.answer || message.content),
@@ -715,8 +715,8 @@ function ChatBubble({
             ) : (
               <div
                 className={cn(
-                  "leading-relaxed text-[15px] tracking-wide",
-                  activeChannel === 'letter' ? "font-serif text-[16px]" : "font-sans text-zinc-200"
+                  "leading-relaxed text-[15px] tracking-wide text-zinc-200",
+                  activeChannel === 'letter' ? "font-serif text-[16px]" : "font-sans"
                 )}
                 dangerouslySetInnerHTML={{
                   __html: formatChatMessageHtml(message.content),
