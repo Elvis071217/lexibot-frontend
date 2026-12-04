@@ -1,4 +1,4 @@
-# MyLegal AI — Frontend
+#⚖️ MyLegal AI — Frontend
 
 ## Project Overview
 
